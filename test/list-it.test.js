@@ -2,6 +2,30 @@
 const assert = require('chai').assert;
 const ListIt = require("../index.js");
 describe("ListIt", () => {
+    describe("multiline cells", () => {
+        it("keeps later columns and following rows aligned on repeated renders", () => {
+            const table = new ListIt().d([["a\nb", 1], ["done", 22]]);
+            const expected = "a     1\nb      \ndone 22";
+            assert.equal(table.toString(), expected);
+            assert.equal(table.toString(), expected);
+        });
+
+        it("preserves blank lines, wide text and numeric zero", () => {
+            const table = new ListIt().d([["A\r\n界", "x\n\nz", 0], ["Z", "w", 10]]);
+            assert.equal(table.toString(), "A  x  0\n界     \n   z   \nZ  w 10");
+        });
+
+        it("applies the text width to each line", () => {
+            const table = new ListIt({columnWidth: 3}).d(["abcd\rxy", "q\nrst"]);
+            assert.equal(table.toString(), "abc q  \nxy  rst");
+        });
+
+        it("places the underline below the entire header", () => {
+            const table = new ListIt({header: ["N\nID", "Q"], headerUnderline: true});
+            assert.equal(table.d(["x", 5]).toString(), "N  Q\nID  \n-- -\nx  5");
+        });
+    });
+
     describe("constructor", () => {
         it("should set the autoAlign option", () => {
             const listit = new ListIt();
